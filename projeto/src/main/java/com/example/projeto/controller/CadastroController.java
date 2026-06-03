@@ -250,4 +250,157 @@ public class CadastroController {
             return ResponseEntity.badRequest().body(Map.of("message", "Erro ao atualizar notas e pesos: " + e.getMessage()));
         }
     }
+
+    @GetMapping("/materias")
+    public ResponseEntity<?> listarMaterias() {
+        List<Map<String, Object>> res = new ArrayList<>();
+        for (Materia m : materias) {
+            res.add(Map.of(
+                "codigo", m.getCodigo(),
+                "nome", m.getNome(),
+                "ementa", m.getEmenta()
+            ));
+        }
+        return ResponseEntity.ok(res);
+    }
+
+    @PostMapping("/materias")
+    public ResponseEntity<?> cadastrarMateria(@RequestBody Map<String, Object> body) {
+        try {
+            long codigo = Long.parseLong(body.get("codigo").toString());
+            String nome = (String) body.get("nome");
+            String ementa = (String) body.get("ementa");
+            
+            if (materias.stream().anyMatch(m -> m.getCodigo() == codigo)) {
+                return ResponseEntity.badRequest().body(Map.of("message", "Matéria com este código já existe."));
+            }
+            
+            Materia materia = new Materia(codigo, nome, ementa);
+            materias.add(materia);
+            return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                "success", true,
+                "message", "Matéria criada com sucesso!",
+                "materia", Map.of(
+                    "codigo", materia.getCodigo(),
+                    "nome", materia.getNome()
+                )
+            ));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Erro ao criar matéria: " + e.getMessage()));
+        }
+    }
+
+    @PostMapping("/turmas")
+    public ResponseEntity<?> cadastrarTurma(@RequestBody Map<String, Object> body) {
+        try {
+            long codigo = Long.parseLong(body.get("codigo").toString());
+            int codigoMateria = Integer.parseInt(body.get("codigoMateria").toString());
+            int capacidade = Integer.parseInt(body.get("capacidade").toString());
+            
+            if (turmas.stream().anyMatch(t -> t.getCodigo() == codigo)) {
+                return ResponseEntity.badRequest().body(Map.of("message", "Turma com este código já existe."));
+            }
+            
+            Optional<Materia> optMateria = materias.stream().filter(m -> m.getCodigo() == codigoMateria).findFirst();
+            if (optMateria.isEmpty()) {
+                return ResponseEntity.badRequest().body(Map.of("message", "Matéria não encontrada."));
+            }
+            
+            Turma turma = new Turma(codigo, optMateria.get(), capacidade);
+            turmas.add(turma);
+            return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                "success", true,
+                "message", "Turma criada com sucesso!",
+                "turma", Map.of(
+                    "codigo", turma.getCodigo(),
+                    "disciplina", turma.getDisciplina().getNome(),
+                    "capacidade", turma.getCapacidade()
+                )
+            ));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Erro ao criar turma: " + e.getMessage()));
+        }
+    }
+
+    @PostMapping("/alunos/{matricula}/inscrever")
+    public ResponseEntity<?> inscreverAluno(@PathVariable long matricula, @RequestBody Map<String, Object> body) {
+        try {
+            long codigoTurma = Long.parseLong(body.get("codigoTurma").toString());
+            Optional<Aluno> optAluno = alunos.stream().filter(a -> a.getMatricula() == matricula).findFirst();
+            if (optAluno.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "Aluno não encontrado."));
+            }
+            Optional<Turma> optTurma = turmas.stream().filter(t -> t.getCodigo() == codigoTurma).findFirst();
+            if (optTurma.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "Turma não encontrada."));
+            }
+            
+            Aluno aluno = optAluno.get();
+            Turma turma = optTurma.get();
+            
+            List<Inscricao> currentInscs = aluno.getPeriodo(aluno.getPeriodoAtivo() - 1);
+            if (currentInscs.stream().anyMatch(i -> i.getID() == codigoTurma)) {
+                return ResponseEntity.badRequest().body(Map.of("message", "Aluno já inscrito nesta turma."));
+            }
+            
+            new Inscricao(turma, aluno, LocalDate.now());
+            return ResponseEntity.ok(Map.of(
+                "success", true,
+                "message", "Aluno inscrito com sucesso na turma!"
+            ));
+        } catch (ArrayIndexOutOfBoundsException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Erro ao inscrever aluno: Turma Cheia!"));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Erro ao inscrever aluno: " + e.getMessage()));
+        }
+    }
+
+    @PostMapping("/professores/{id}/atribuir-turma")
+    public ResponseEntity<?> atribuirTurma(@PathVariable long id, @RequestBody Map<String, Object> body) {
+        try {
+            long codigoTurma = Long.parseLong(body.get("codigoTurma").toString());
+            Optional<Professor> optProf = professores.stream().filter(p -> p.getId() == id).findFirst();
+            if (optProf.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "Professor não encontrado."));
+            }
+            Optional<Turma> optTurma = turmas.stream().filter(t -> t.getCodigo() == codigoTurma).findFirst();
+            if (optTurma.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "Turma não encontrada."));
+            }
+            
+            Professor professor = optProf.get();
+            Turma turma = optTurma.get();
+            
+            if (professor.getTurmas().stream().anyMatch(r -> r.getIDTurma() == codigoTurma)) {
+                return ResponseEntity.badRequest().body(Map.of("message", "Professor já leciona nesta turma."));
+            }
+            
+            new Requisicao(turma, professor, LocalDate.now());
+            return ResponseEntity.ok(Map.of(
+                "success", true,
+                "message", "Professor atribuído com sucesso à turma!"
+            ));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Erro ao atribuir professor: " + e.getMessage()));
+        }
+    }
+
+    @PostMapping("/alunos/{matricula}/completar-periodo")
+    public ResponseEntity<?> completarPeriodo(@PathVariable long matricula) {
+        try {
+            Optional<Aluno> optAluno = alunos.stream().filter(a -> a.getMatricula() == matricula).findFirst();
+            if (optAluno.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "Aluno não encontrado."));
+            }
+            Aluno aluno = optAluno.get();
+            aluno.completarPeriodo();
+            return ResponseEntity.ok(Map.of(
+                "success", true,
+                "message", "Período concluído com sucesso! Período ativo agora é " + aluno.getPeriodoAtivo(),
+                "periodoAtivo", aluno.getPeriodoAtivo()
+            ));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Erro ao completar período: " + e.getMessage()));
+        }
+    }
 }

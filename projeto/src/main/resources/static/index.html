@@ -242,6 +242,12 @@
             gap: 1rem;
         }
 
+        @media (max-width: 576px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
         label {
             font-size: 0.85rem;
             font-weight: 500;
@@ -260,6 +266,27 @@
             outline: none;
             transition: var(--transition);
             width: 100%;
+        }
+
+        option {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        /* Custom Scrollbar for premium dark theme */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
         }
 
         input::placeholder {

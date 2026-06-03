@@ -1,0 +1,9 @@
+projeto/target/
+.idea/
+*.class
+*.log
+.DS_Store
+*.webp
+*.png
+*.mp4
+*.gif

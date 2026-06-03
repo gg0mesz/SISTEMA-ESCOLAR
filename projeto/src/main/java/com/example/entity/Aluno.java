@@ -38,6 +38,7 @@ public class Aluno extends Pessoa{
     //Avanca o periodo em que o aluno esta
     public void completarPeriodo(){
         periodo_ativo += 1;
+        periodos.add(new ArrayList<Inscricao>());
     }
 
     
