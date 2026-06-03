@@ -41,7 +41,7 @@ public class Turma {
 
     //Usamos tratamento de excecao para impedir que um aluno entre em uma turma cheia
     public void addAluno(Inscricao aluno) throws ArrayIndexOutOfBoundsException{
-        if (capacidade + 1 == capacidade){
+        if (discentes.size() >= capacidade){
             throw new ArrayIndexOutOfBoundsException("Turma Cheia");
         }else{
             discentes.add(aluno);

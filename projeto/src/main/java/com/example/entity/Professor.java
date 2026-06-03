@@ -9,8 +9,8 @@ public class Professor extends Pessoa{
     ArrayList<Requisicao> t_mestradas;
 
     //Construtor
-    public Professor(String nome, int cpf, String endereco, String foto_path, long id, float salario){
-        super(nome, cpf, endereco, foto_path);
+    public Professor(String nome, int cpf, String endereco, String foto_path, String email, String senha, long id, float salario){
+        super(nome, cpf, endereco, foto_path, email, senha);
         this.id = id;
         this.salario = salario;
         this.t_mestradas = new ArrayList<Requisicao>();

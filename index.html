@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SISTEMA ESCOLAR - Painel de Controle</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <meta name="description" content="Sistema de gestão escolar premium para cadastro de alunos, professores e lançamento de notas com cálculo automatizado de médias ponderadas.">
+    <style>
+        :root {
+            --bg-color: #0c0a17;
+            --card-bg: rgba(22, 20, 38, 0.65);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --primary: #6c5ce7;
+            --primary-glow: rgba(108, 92, 231, 0.4);
+            --secondary: #a8a5e6;
+            --accent: #fd79a8;
+            --accent-glow: rgba(253, 121, 168, 0.4);
+            --success: #00b894;
+            --warning: #f1c40f;
+            --danger: #d63031;
+            --text-color: #f1f2f6;
+            --text-muted: #a4b0be;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(108, 92, 231, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(253, 121, 168, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(108, 92, 231, 0.05) 0%, transparent 60%);
+            background-attachment: fixed;
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Navbar Style */
+        header {
+            background: rgba(12, 10, 23, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--card-border);
+            padding: 1.2rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(108, 92, 231, 0.5);
+        }
+
+        .logo span {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .server-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            border: 1px solid var(--card-border);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--warning);
+            box-shadow: 0 0 8px var(--warning);
+            animation: pulse 1.5s infinite alternate;
+        }
+
+        .status-dot.online {
+            background-color: var(--success);
+            box-shadow: 0 0 8px var(--success);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+            width: 100%;
+            flex-grow: 1;
+        }
+
+        /* Nav Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 2rem;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .tab-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--card-border);
+            color: var(--text-muted);
+            padding: 10px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.07);
+            color: var(--text-color);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--primary), rgba(108, 92, 231, 0.6));
+            border-color: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 15px var(--primary-glow);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Cards Layout */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(108, 92, 231, 0.3);
+            box-shadow: 0 12px 40px 0 rgba(108, 92, 231, 0.08);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+
+        .card-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Forms Styling */
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, select {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 12px 16px;
+            color: var(--text-color);
+            font-size: 0.95rem;
+            outline: none;
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        input::placeholder {
+            color: rgba(241, 242, 246, 0.3);
+        }
+
+        input:focus, select:focus {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-glow);
+        }
+
+        button[type="submit"], .btn {
+            background: linear-gradient(135deg, var(--primary), rgba(108, 92, 231, 0.8));
+            border: none;
+            border-radius: 10px;
+            padding: 14px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px var(--primary-glow);
+        }
+
+        button[type="submit"]:hover, .btn:hover {
+            opacity: 0.95;
+            transform: scale(1.02);
+            box-shadow: 0 6px 20px rgba(108, 92, 231, 0.6);
+        }
+
+        button[type="submit"]:active, .btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Tables and Dashboard Grid */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 1rem;
+            border-radius: 12px;
+            border: 1px solid var(--card-border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-muted);
+            font-weight: 600;
+            padding: 14px 16px;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--card-border);
+            color: var(--text-color);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.015);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .badge.primary {
+            background: rgba(108, 92, 231, 0.15);
+            color: var(--secondary);
+            border: 1px solid rgba(108, 92, 231, 0.3);
+        }
+
+        .badge.success {
+            background: rgba(0, 184, 148, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(0, 184, 148, 0.3);
+        }
+
+        /* Grades Panel Styles */
+        .grade-calc-box {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px dashed rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .grades-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .grade-input-box {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .result-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(108, 92, 231, 0.1);
+            border: 1px solid rgba(108, 92, 231, 0.25);
+            border-radius: 12px;
+            padding: 1.2rem;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .result-title {
+            font-weight: 500;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .result-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 0 15px rgba(108, 92, 231, 0.6);
+        }
+
+        /* Toast notifications */
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .toast {
+            background: rgba(22, 20, 38, 0.9);
+            border: 1px solid var(--card-border);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 300px;
+            color: var(--text-color);
+            backdrop-filter: blur(10px);
+            transform: translateX(120%);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-left: 4px solid var(--primary);
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            border-left-color: var(--success);
+        }
+
+        .toast.error {
+            border-left-color: var(--danger);
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.15); opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid var(--card-border);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            background: rgba(12, 10, 23, 0.4);
+            margin-top: auto;
+        }
+
+        /* SVG Icons */
+        .icon {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+            display: inline-block;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="logo">
+            <svg class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 3L1 9L12 15L21 10.09V17H23V9L12 3M12 5.18L18.73 8.85L12 12.52L5.27 8.85L12 5.18M12 16.5L6.5 13.5L4.5 14.5L12 18.5L19.5 14.5L17.5 13.5L12 16.5Z"/>
+            </svg>
+            <span>SISTEMA ESCOLAR</span>
+        </div>
+        <div class="server-status">
+            <div id="statusDot" class="status-dot"></div>
+            <span id="statusText">Conectando ao Java...</span>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Tabs Buttons -->
+        <nav class="tabs">
+            <button class="tab-btn active" onclick="switchTab('dashboard')" id="btn-tab-dashboard">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M10 20H5V14H10V20M11 20H19V12H11V20M19 11H5V4H19V11Z"/></svg>
+                Painel Geral
+            </button>
+            <button class="tab-btn" onclick="switchTab('cadastrar-aluno')" id="btn-tab-aluno">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"/></svg>
+                Cadastrar Aluno
+            </button>
+            <button class="tab-btn" onclick="switchTab('cadastrar-prof')" id="btn-tab-prof">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M19,19H5V8H19M19,3H18V1H16V3H8V1H6V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3Z"/></svg>
+                Cadastrar Professor
+            </button>
+            <button class="tab-btn" onclick="switchTab('lancamento-notas')" id="btn-tab-notas">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V8L14 2M18 20H6V4H13V9H18V20M9.99 12.06L11.4 13.47L8.88 16H15V18H7.5V14.56L9.99 12.06Z"/></svg>
+                Regras & Lançamento de Notas
+            </button>
+        </nav>
+
+        <!-- Dashboard Content -->
+        <section id="dashboard" class="tab-content active">
+            <div class="grid-2">
+                <!-- Alunos List Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            Alunos Cadastrados
+                        </h2>
+                        <p class="card-desc">Lista completa de estudantes matriculados e médias ativas</p>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>Matrícula</th>
+                                    <th>E-mail</th>
+                                    <th>Turma/Média</th>
+                                </tr>
+                            </thead>
+                            <tbody id="alunosTableBody">
+                                <tr>
+                                    <td colspan="4" style="text-align: center; color: var(--text-muted);">Nenhum aluno cadastrado ou carregando...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Professores List Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            Professores
+                        </h2>
+                        <p class="card-desc">Corpo docente registrado no sistema</p>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>ID Docente</th>
+                                    <th>E-mail</th>
+                                    <th>Salário</th>
+                                </tr>
+                            </thead>
+                            <tbody id="professoresTableBody">
+                                <tr>
+                                    <td colspan="4" style="text-align: center; color: var(--text-muted);">Nenhum professor cadastrado ou carregando...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Register Student Form -->
+        <section id="cadastrar-aluno" class="tab-content">
+            <div class="card" style="max-width: 600px; margin: 0 auto;">
+                <div class="card-header">
+                    <h2 class="card-title">Matricular Aluno</h2>
+                    <p class="card-desc">Insira as informações do novo estudante</p>
+                </div>
+                <form id="formAluno" onsubmit="submitAluno(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="alunoNome">Nome Completo</label>
+                            <input type="text" id="alunoNome" placeholder="Ex: João Silva" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="alunoMatricula">Nº Matrícula</label>
+                            <input type="number" id="alunoMatricula" placeholder="Ex: 2026002" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="alunoEmail">E-mail</label>
+                            <input type="email" id="alunoEmail" placeholder="Ex: joao@escola.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="alunoSenha">Senha de Acesso</label>
+                            <input type="password" id="alunoSenha" placeholder="••••••••" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="alunoCPF">CPF</label>
+                            <input type="number" id="alunoCPF" placeholder="Apenas números" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="alunoFoto">Foto Path (opcional)</label>
+                            <input type="text" id="alunoFoto" placeholder="Ex: avatar.png">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="alunoEndereco">Endereço Residencial</label>
+                        <input type="text" id="alunoEndereco" placeholder="Rua, Número, Bairro, Cidade" required>
+                    </div>
+
+                    <button type="submit" id="btnSubmitAluno">Efetivar Matrícula</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Register Teacher Form -->
+        <section id="cadastrar-prof" class="tab-content">
+            <div class="card" style="max-width: 600px; margin: 0 auto;">
+                <div class="card-header">
+                    <h2 class="card-title">Cadastrar Professor</h2>
+                    <p class="card-desc">Insira as informações do novo docente</p>
+                </div>
+                <form id="formProfessor" onsubmit="submitProfessor(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="profNome">Nome Completo</label>
+                            <input type="text" id="profNome" placeholder="Ex: Maria Souza" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="profID">ID do Servidor</label>
+                            <input type="number" id="profID" placeholder="Ex: 9901" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="profEmail">E-mail</label>
+                            <input type="email" id="profEmail" placeholder="Ex: maria@escola.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="profSenha">Senha de Acesso</label>
+                            <input type="password" id="profSenha" placeholder="••••••••" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="profCPF">CPF</label>
+                            <input type="number" id="profCPF" placeholder="Apenas números" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="profSalario">Salário Mensal (R$)</label>
+                            <input type="number" step="0.01" id="profSalario" placeholder="Ex: 4500.00" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profEndereco">Endereço</label>
+                        <input type="text" id="profEndereco" placeholder="Rua, Número, Bairro, Cidade" required>
+                    </div>
+
+                    <button type="submit" id="btnSubmitProf">Cadastrar Docente</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Grades & Weights calculations -->
+        <section id="lancamento-notas" class="tab-content">
+            <div class="card" style="max-width: 650px; margin: 0 auto;">
+                <div class="card-header">
+                    <h2 class="card-title">Regras e Lançamento de Notas</h2>
+                    <p class="card-desc">Lance as notas e defina os pesos das avaliações do aluno</p>
+                </div>
+                <form id="formNotas" onsubmit="submitNotas(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="selectAluno">Aluno</label>
+                            <select id="selectAluno" onchange="onAlunoSelectChange()" required>
+                                <option value="">Selecione um Aluno</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="selectTurma">Turma / Disciplina</label>
+                            <select id="selectTurma" required>
+                                <option value="">Selecione a Turma</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grade-calc-box">
+                        <h4 style="margin-bottom: 1rem; color: #fff; font-size: 0.95rem; text-transform: uppercase;">Notas e Pesos das Unidades</h4>
+                        
+                        <!-- Unit 1 -->
+                        <div class="grades-grid">
+                            <div class="grade-input-box">
+                                <label style="font-size: 0.75rem;">Avaliação 1</label>
+                                <input type="number" step="0.1" min="0" max="10" id="nota1" placeholder="Nota 1" value="0.0" required>
+                            </div>
+                            <div class="grade-input-box">
+                                <label style="font-size: 0.75rem;">Peso A1</label>
+                                <input type="number" step="0.1" min="0" id="peso1" placeholder="Peso 1" value="1.0" required>
+                            </div>
+                            <div style="display: flex; align-items: flex-end; justify-content: center; color: var(--text-muted); font-size: 0.8rem; padding-bottom: 12px;">
+                                Unidade I
+                            </div>
+                        </div>
+
+                        <!-- Unit 2 -->
+                        <div class="grades-grid">
+                            <div class="grade-input-box">
+                                <label style="font-size: 0.75rem;">Avaliação 2</label>
+                                <input type="number" step="0.1" min="0" max="10" id="nota2" placeholder="Nota 2" value="0.0" required>
+                            </div>
+                            <div class="grade-input-box">
+                                <label style="font-size: 0.75rem;">Peso A2</label>
+                                <input type="number" step="0.1" min="0" id="peso2" placeholder="Peso 2" value="1.0" required>
+                            </div>
+                            <div style="display: flex; align-items: flex-end; justify-content: center; color: var(--text-muted); font-size: 0.8rem; padding-bottom: 12px;">
+                                Unidade II
+                            </div>
+                        </div>
+
+                        <!-- Unit 3 -->
+                        <div class="grades-grid">
+                            <div class="grade-input-box">
+                                <label style="font-size: 0.75rem;">Avaliação 3</label>
+                                <input type="number" step="0.1" min="0" max="10" id="nota3" placeholder="Nota 3" value="0.0" required>
+                            </div>
+                            <div class="grade-input-box">
+                                <label style="font-size: 0.75rem;">Peso A3</label>
+                                <input type="number" step="0.1" min="0" id="peso3" placeholder="Peso 3" value="1.0" required>
+                            </div>
+                            <div style="display: flex; align-items: flex-end; justify-content: center; color: var(--text-muted); font-size: 0.8rem; padding-bottom: 12px;">
+                                Unidade III
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit">Salvar Notas e Recalcular Média</button>
+
+                    <div class="result-container">
+                        <span class="result-title">Média Final Calculada</span>
+                        <span class="result-value" id="mediaResultado">0.00</span>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <!-- Toast container for live updates -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 - Sistema Escolar Premium. Todos os direitos reservados.</p>
+    </footer>
+
+    <!-- App Logic Script -->
+    <script>
+        const API_URL = '/api';
+        let alunosList = [];
+        let turmasList = [];
+
+        window.onload = function() {
+            testConnection();
+            loadAllData();
+        };
+
+        // Check backend server connection status
+        async function testConnection() {
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+            try {
+                const response = await fetch(`${API_URL}/turmas`);
+                if (response.ok) {
+                    statusDot.classList.add('online');
+                    statusText.textContent = 'Conectado ao Java';
+                    statusText.style.color = 'var(--success)';
+                } else {
+                    throw new Error();
+                }
+            } catch (e) {
+                statusDot.classList.remove('online');
+                statusText.textContent = 'Servidor Java Offline';
+                statusText.style.color = 'var(--danger)';
+                showToast('Erro', 'Não foi possível conectar ao servidor Java local.', 'error');
+            }
+        }
+
+        // Switch panel tabs
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            document.getElementById(tabId).classList.add('active');
+            
+            // Activate button styling
+            if(tabId === 'dashboard') document.getElementById('btn-tab-dashboard').classList.add('active');
+            if(tabId === 'cadastrar-aluno') document.getElementById('btn-tab-aluno').classList.add('active');
+            if(tabId === 'cadastrar-prof') document.getElementById('btn-tab-prof').classList.add('active');
+            if(tabId === 'lancamento-notas') document.getElementById('btn-tab-notas').classList.add('active');
+        }
+
+        // Load dashboard and lists data
+        async function loadAllData() {
+            await Promise.all([
+                loadAlunos(),
+                loadProfessores(),
+                loadTurmas()
+            ]);
+            populateSelectionBoxes();
+        }
+
+        async function loadAlunos() {
+            try {
+                const res = await fetch(`${API_URL}/alunos`);
+                if (res.ok) {
+                    alunosList = await res.json();
+                    renderAlunosTable();
+                }
+            } catch (e) {
+                console.error("Erro ao carregar alunos", e);
+            }
+        }
+
+        async function loadProfessores() {
+            try {
+                const res = await fetch(`${API_URL}/professores`);
+                if (res.ok) {
+                    const profs = await res.json();
+                    renderProfessoresTable(profs);
+                }
+            } catch (e) {
+                console.error("Erro ao carregar professores", e);
+            }
+        }
+
+        async function loadTurmas() {
+            try {
+                const res = await fetch(`${API_URL}/turmas`);
+                if (res.ok) {
+                    turmasList = await res.json();
+                }
+            } catch (e) {
+                console.error("Erro ao carregar turmas", e);
+            }
+        }
+
+        function renderAlunosTable() {
+            const tbody = document.getElementById('alunosTableBody');
+            if (alunosList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Nenhum aluno matriculado.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = alunosList.map(a => {
+                const infoInsc = a.inscricoes && a.inscricoes.length > 0 
+                    ? a.inscricoes.map(i => `${i.disciplina}: <strong>${i.media.toFixed(2)}</strong>`).join('<br>')
+                    : '<span style="color: var(--text-muted)">Sem turmas</span>';
+                
+                return `
+                    <tr>
+                        <td><strong>${a.nome}</strong></td>
+                        <td><span class="badge primary">${a.matricula}</span></td>
+                        <td>${a.email}</td>
+                        <td>${infoInsc}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderProfessoresTable(profs) {
+            const tbody = document.getElementById('professoresTableBody');
+            if (profs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Nenhum docente cadastrado.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = profs.map(p => `
+                <tr>
+                    <td><strong>${p.nome}</strong></td>
+                    <td><span class="badge">${p.id}</span></td>
+                    <td>${p.email}</td>
+                    <td><span style="color: var(--success); font-weight: 500;">R$ ${p.salario.toFixed(2)}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function populateSelectionBoxes() {
+            const selectAluno = document.getElementById('selectAluno');
+            selectAluno.innerHTML = '<option value="">Selecione um Aluno</option>' + 
+                alunosList.map(a => `<option value="${a.matricula}">${a.nome} (${a.matricula})</option>`).join('');
+        }
+
+        function onAlunoSelectChange() {
+            const matricula = document.getElementById('selectAluno').value;
+            const selectTurma = document.getElementById('selectTurma');
+            selectTurma.innerHTML = '<option value="">Selecione a Turma</option>';
+
+            if (!matricula) return;
+
+            const student = alunosList.find(a => a.matricula.toString() === matricula);
+            if (!student) return;
+
+            // Populate turmas select with the classes student is enrolled in
+            if (student.inscricoes && student.inscricoes.length > 0) {
+                selectTurma.innerHTML += student.inscricoes.map(i => 
+                    `<option value="${i.codigoTurma}">${i.disciplina} (Cód: ${i.codigoTurma})</option>`
+                ).join('');
+            } else {
+                // Fallback to all available turmas for convenience
+                selectTurma.innerHTML += turmasList.map(t => 
+                    `<option value="${t.codigo}">${t.disciplina} (Cód: ${t.codigo})</option>`
+                ).join('');
+            }
+
+            // Bind change listener to autofill notes and weights
+            selectTurma.onchange = function() {
+                const codigoTurma = selectTurma.value;
+                if (!codigoTurma) return;
+                
+                const insc = student.inscricoes.find(i => i.codigoTurma.toString() === codigoTurma);
+                if (insc) {
+                    document.getElementById('nota1').value = insc.notas[0].toFixed(1);
+                    document.getElementById('nota2').value = insc.notas[1].toFixed(1);
+                    document.getElementById('nota3').value = insc.notas[2].toFixed(1);
+                    document.getElementById('peso1').value = insc.pesos[0].toFixed(1);
+                    document.getElementById('peso2').value = insc.pesos[1].toFixed(1);
+                    document.getElementById('peso3').value = insc.pesos[2].toFixed(1);
+                    document.getElementById('mediaResultado').textContent = insc.media.toFixed(2);
+                } else {
+                    // Reset to defaults
+                    document.getElementById('nota1').value = '0.0';
+                    document.getElementById('nota2').value = '0.0';
+                    document.getElementById('nota3').value = '0.0';
+                    document.getElementById('peso1').value = '1.0';
+                    document.getElementById('peso2').value = '1.0';
+                    document.getElementById('peso3').value = '1.0';
+                    document.getElementById('mediaResultado').textContent = '0.00';
+                }
+            };
+        }
+
+        // Form Aluno submit handler
+        async function submitAluno(event) {
+            event.preventDefault();
+            const btn = document.getElementById('btnSubmitAluno');
+            btn.textContent = 'Enviando...';
+            btn.disabled = true;
+
+            const payload = {
+                nome: document.getElementById('alunoNome').value,
+                matricula: parseInt(document.getElementById('alunoMatricula').value),
+                email: document.getElementById('alunoEmail').value,
+                senha: document.getElementById('alunoSenha').value,
+                cpf: parseInt(document.getElementById('alunoCPF').value),
+                endereco: document.getElementById('alunoEndereco').value,
+                foto_path: document.getElementById('alunoFoto').value || 'student_avatar.png'
+            };
+
+            try {
+                const res = await fetch(`${API_URL}/alunos`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await res.json();
+                
+                if (res.ok && result.success) {
+                    showToast('Sucesso', 'Matrícula efetuada com sucesso!', 'success');
+                    document.getElementById('formAluno').reset();
+                    await loadAllData();
+                    switchTab('dashboard');
+                } else {
+                    showToast('Erro', result.message || 'Erro ao realizar cadastro.', 'error');
+                }
+            } catch (e) {
+                showToast('Erro', 'Não foi possível se comunicar com o backend Java.', 'error');
+            } finally {
+                btn.textContent = 'Efetivar Matrícula';
+                btn.disabled = false;
+            }
+        }
+
+        // Form Professor submit handler
+        async function submitProfessor(event) {
+            event.preventDefault();
+            const btn = document.getElementById('btnSubmitProf');
+            btn.textContent = 'Enviando...';
+            btn.disabled = true;
+
+            const payload = {
+                nome: document.getElementById('profNome').value,
+                id: parseInt(document.getElementById('profID').value),
+                email: document.getElementById('profEmail').value,
+                senha: document.getElementById('profSenha').value,
+                cpf: parseInt(document.getElementById('profCPF').value),
+                salario: parseFloat(document.getElementById('profSalario').value),
+                endereco: document.getElementById('profEndereco').value,
+                foto_path: 'prof_avatar.png'
+            };
+
+            try {
+                const res = await fetch(`${API_URL}/professores`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await res.json();
+                
+                if (res.ok && result.success) {
+                    showToast('Sucesso', 'Professor cadastrado com sucesso!', 'success');
+                    document.getElementById('formProfessor').reset();
+                    await loadAllData();
+                    switchTab('dashboard');
+                } else {
+                    showToast('Erro', result.message || 'Erro ao realizar cadastro.', 'error');
+                }
+            } catch (e) {
+                showToast('Erro', 'Não foi possível se comunicar com o backend Java.', 'error');
+            } finally {
+                btn.textContent = 'Cadastrar Docente';
+                btn.disabled = false;
+            }
+        }
+
+        // Form Grades & Weights submit handler
+        async function submitNotas(event) {
+            event.preventDefault();
+
+            const payload = {
+                matricula: parseInt(document.getElementById('selectAluno').value),
+                codigoTurma: parseInt(document.getElementById('selectTurma').value),
+                notas: [
+                    parseFloat(document.getElementById('nota1').value),
+                    parseFloat(document.getElementById('nota2').value),
+                    parseFloat(document.getElementById('nota3').value)
+                ],
+                pesos: [
+                    parseFloat(document.getElementById('peso1').value),
+                    parseFloat(document.getElementById('peso2').value),
+                    parseFloat(document.getElementById('peso3').value)
+                ]
+            };
+
+            try {
+                const res = await fetch(`${API_URL}/inscricoes/grade`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await res.json();
+                
+                if (res.ok && result.success) {
+                    showToast('Média Atualizada', 'As notas e pesos foram calculados no backend.', 'success');
+                    document.getElementById('mediaResultado').textContent = result.media.toFixed(2);
+                    // Reload data in background to refresh dashboard
+                    loadAllData();
+                } else {
+                    showToast('Erro', result.message || 'Erro ao lançar notas.', 'error');
+                }
+            } catch (e) {
+                showToast('Erro', 'Não foi possível calcular notas com o servidor Java.', 'error');
+            }
+        }
+
+        // Display toast message
+        function showToast(title, message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let iconSvg = '';
+            if (type === 'success') {
+                iconSvg = '<svg class="icon" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M10 17L5 12L6.41 10.59L10 14.17L17.59 6.58L19 8L10 17Z"/></svg>';
+            } else {
+                iconSvg = '<svg class="icon" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M13 17H11V15H13V17M13 13H11V7H13V13Z"/></svg>';
+            }
+
+            toast.innerHTML = `
+                ${iconSvg}
+                <div>
+                    <h5 style="margin-bottom: 2px; font-weight: 600;">${title}</h5>
+                    <p style="font-size: 0.8rem; color: var(--text-muted);">${message}</p>
+                </div>
+            `;
+            container.appendChild(toast);
+
+            // trigger show transition
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 50);
+
+            // destroy toast
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    toast.remove();
+                }, 400);
+            }, 4000);
+        }
+    </script>
+</body>
+</html>

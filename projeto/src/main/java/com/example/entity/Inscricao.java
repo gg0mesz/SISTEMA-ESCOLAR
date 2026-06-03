@@ -9,6 +9,7 @@ public class Inscricao {
     int faltas;
     float media;
     float[] notas;
+    float[] pesos;
     LocalDate data;
 
     //Construtor automaticamente registra o Aluno e a Turma
@@ -19,6 +20,7 @@ public class Inscricao {
         this.faltas = 0;
         this.media = 0.0f;
         this.notas = new float[3];
+        this.pesos = new float[]{1.0f, 1.0f, 1.0f}; // Pesos padrão iguais
         turma.addAluno(this);
         aluno.addTurma(this);
     }
@@ -40,6 +42,10 @@ public class Inscricao {
         return notas;
     }
 
+    public float[] getPesos(){
+        return pesos;
+    }
+
     public int getFaltas(){
         return faltas;
     }
@@ -57,10 +63,13 @@ public class Inscricao {
 
     public void atualizarMedia(){
         float soma = 0.0f;
-        for (int i = 0; i <= notas.length; i++){
-            soma += notas[i];
+        float somaPesos = 0.0f;
+        for (int i = 0; i < notas.length; i++){
+            float peso = (pesos != null && i < pesos.length) ? pesos[i] : 1.0f;
+            soma += notas[i] * peso;
+            somaPesos += peso;
         }
-        media = soma / notas.length;
+        media = (somaPesos > 0) ? (soma / somaPesos) : 0.0f;
     }
 
     //Getters e Setters da Nota baseados na Unidade
@@ -71,6 +80,10 @@ public class Inscricao {
 
     public float getNota(int unidade){
         return notas[unidade - 1];
+    }
+
+    public void setPesos(float[] pesos){
+        this.pesos = pesos;
     }
 
     

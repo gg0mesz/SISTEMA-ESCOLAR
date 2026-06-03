@@ -8,8 +8,8 @@ public class Aluno extends Pessoa{
     //Array List bi-dimensional representa as turmas que o aluno esta inscrito por periodo
     ArrayList<ArrayList<Inscricao>> periodos;
 
-    public Aluno(String nome, int cpf, String endereco, String foto_path, long matricula){
-        super(nome,cpf,endereco,foto_path);
+    public Aluno(String nome, int cpf, String endereco, String foto_path, String email, String senha, long matricula){
+        super(nome, cpf, endereco, foto_path, email, senha);
         this.matricula = matricula;
         this.periodo_ativo = 1;
         this.periodos = new ArrayList<ArrayList<Inscricao>>();

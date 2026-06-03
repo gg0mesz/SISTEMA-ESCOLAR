@@ -8,13 +8,17 @@ public class Pessoa {
     String endereco;
     //Referencia para a foto de perfil
     String foto_path;
+    String email;
+    String senha;
 
     //Construtor
-    public Pessoa(String nome, int cpf, String endereco, String foto_path){
+    public Pessoa(String nome, int cpf, String endereco, String foto_path, String email, String senha){
         this.nome = nome;
         this.cpf = cpf;
         this.endereco = endereco;
         this.foto_path = foto_path;
+        this.email = email;
+        this.senha = senha;
     }
 
     //Getters e Setters
@@ -34,6 +38,14 @@ public class Pessoa {
         return foto_path;
     }
 
+    public String getEmail(){
+        return email;
+    }
+
+    public String getSenha(){
+        return senha;
+    }
+
     public void setNome(String new_nome){
         nome = new_nome;
     }
@@ -44,6 +56,14 @@ public class Pessoa {
 
     public void setFoto(String new_foto){
         foto_path = new_foto;
+    }
+
+    public void setEmail(String email){
+        this.email = email;
+    }
+
+    public void setSenha(String senha){
+        this.senha = senha;
     }
 
 }

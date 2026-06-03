@@ -1,0 +1,9 @@
+com\example\entity\Professor.class
+com\example\entity\Materia.class
+com\example\entity\Inscricao.class
+com\example\entity\Turma.class
+com\example\projeto\controller\CadastroController.class
+com\example\entity\Pessoa.class
+com\example\entity\Requisicao.class
+com\example\projeto\ProjetoApplication.class
+com\example\entity\Aluno.class
