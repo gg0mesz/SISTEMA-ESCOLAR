@@ -1,0 +1,23 @@
+# Maven
+target/
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.eclipse
+
+# Spring Boot
+*.jar
+*.war
+
+# Uploads gerados em runtime
+src/main/resources/static/uploads/fotos/*.jpg
+src/main/resources/static/uploads/fotos/*.jpeg
+src/main/resources/static/uploads/fotos/*.png
+!src/main/resources/static/uploads/fotos/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
